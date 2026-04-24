@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CycleAI - PCOD Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <h2>CycleAI</h2>
+        </div>
+        <nav>
+            <button class="nav-button active" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
+            <button class="nav-button" data-page="tracker" onclick="showPage('tracker')">Period Tracker</button>
+            <button class="nav-button" data-page="predictor" onclick="showPage('predictor')">PCOD Predictor</button>
+            <button class="nav-button secondary" onclick="toggleTheme()">Toggle Theme</button>
+        </nav>
+    </div>
+
+    <div class="main">
+        <div id="dashboard" class="page">
+            <div class="page-header">
+                <h1>Dashboard</h1>
+                <p>Your cycle overview appears here after you save your last period date in the tracker.</p>
+            </div>
+
+            <div class="card welcome-card">
+                <h2>Track your cycle with clarity.</h2>
+                <p>Use the period tracker to save your latest cycle details and keep your dashboard up to date.</p>
+            </div>
+
+            <div class="stats-row">
+                <div class="card stat-card">
+                    <h3>Current Cycle Day</h3>
+                    <p class="stat-number" id="current-day">--</p>
+                </div>
+                <div class="card stat-card">
+                    <h3>Next Period Date</h3>
+                    <p class="stat-number stat-text" id="next-period">Set in tracker</p>
+                </div>
+                <div class="card stat-card">
+                    <h3>Days Until Next</h3>
+                    <p class="stat-number" id="days-until">--</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card tips-card">
+                    <h3>Health Tip</h3>
+                    <p id="tip-text">Stay hydrated and maintain a balanced diet to support hormonal balance.</p>
+                </div>
+
+                <div class="card prompt-card">
+                    <h3>Update your cycle details</h3>
+                    <p>Open the period tracker, enter your last period date and cycle length, and the dashboard will refresh automatically.</p>
+                    <button onclick="showPage('tracker')" class="btn-primary">Open Period Tracker</button>
+                </div>
+            </div>
+
+            <div class="card history-card">
+                <h3>Cycle History</h3>
+                <ul id="history-list" class="history-list">
+                    <li>No history yet. Save your cycle info to start tracking.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="tracker" class="page hidden">
+            <div class="page-header">
+                <h1>Period Tracker</h1>
+                <p>Save your latest period date here to update the dashboard and calculate your next period.</p>
+            </div>
+
+            <div class="tracker-layout">
+                <div class="card">
+                    <div class="form-group">
+                        <label for="date">Last Period Date</label>
+                        <input type="date" id="date">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cycle">Cycle Length (days)</label>
+                        <input type="number" id="cycle" placeholder="28" min="21" max="35">
+                    </div>
+
+                    <button onclick="calc()" class="btn-primary">Save and Calculate</button>
+
+                    <div id="resultDate" class="result-card hidden"></div>
+                </div>
+
+                <div class="card tracker-note-card">
+                    <h3>Tracker to dashboard flow</h3>
+                    <p>When you save here, your last period date and cycle length are stored locally in the browser.</p>
+                    <p>The dashboard then shows your current cycle day, the predicted next period date, and the remaining days.</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="predictor" class="page hidden">
+            <div class="page-header">
+                <h1>PCOD Risk Predictor</h1>
+                <p>Enter your health information below to estimate PCOD risk and review tailored suggestions.</p>
+            </div>
+
+            <div class="card">
+                <div class="grid">
+                    <div class="form-group">
+                        <label for="age">Age (years)</label>
+                        <input id="age" placeholder="Enter your age" type="number">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="bmi">BMI</label>
+                        <input id="bmi" placeholder="Enter your BMI" type="number" step="0.1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="cycle_length">Cycle Length (days)</label>
+                        <input id="cycle_length" placeholder="Enter cycle length" type="number">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="weight_gain">Weight Gain (Y/N)</label>
+                        <input id="weight_gain" placeholder="1 for Yes, 0 for No" type="number" min="0" max="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hair_growth">Hair Growth (Y/N)</label>
+                        <input id="hair_growth" placeholder="1 for Yes, 0 for No" type="number" min="0" max="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="acne">Acne (Y/N)</label>
+                        <input id="acne" placeholder="1 for Yes, 0 for No" type="number" min="0" max="1">
+                    </div>
+                </div>
+
+                <button onclick="predict()" class="btn-primary">Predict Risk</button>
+
+                <div id="loading" class="spinner hidden">Analyzing your data...</div>
+                <div id="output" class="result-box"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
