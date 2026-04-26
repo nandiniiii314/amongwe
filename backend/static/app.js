@@ -6,6 +6,16 @@ let symptomEntries = [];
 let userProfile = null;
 let latestRiskCategory = null;
 let geminiInsightsCache = null;
+let cycleQuestionHistory = [];
+
+function escapeHtml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
 
 function parseDateInput(value) {
     if (!value) {
@@ -44,6 +54,62 @@ function showApp() {
     document.getElementById("appShell").classList.remove("hidden");
     document.getElementById("userBadge").textContent = currentUser.display_name;
     document.getElementById("dashboardIntro").textContent = `Welcome, ${currentUser.display_name}. Your cycle overview lives here.`;
+    loadCycleChatHistory();
+    renderCycleChat();
+}
+
+function getCycleChatStorageKey() {
+    return currentUser ? `samatvaCycleChat:${currentUser.id}` : null;
+}
+
+function loadCycleChatHistory() {
+    const key = getCycleChatStorageKey();
+    if (!key) {
+        cycleQuestionHistory = [];
+        return;
+    }
+
+    try {
+        cycleQuestionHistory = JSON.parse(localStorage.getItem(key) || "[]");
+    } catch {
+        cycleQuestionHistory = [];
+    }
+}
+
+function saveCycleChatHistory() {
+    const key = getCycleChatStorageKey();
+    if (!key) {
+        return;
+    }
+    localStorage.setItem(key, JSON.stringify(cycleQuestionHistory.slice(-12)));
+}
+
+function renderCycleChat() {
+    const chat = document.getElementById("cycleAnswer");
+    if (!chat) {
+        return;
+    }
+
+    if (!cycleQuestionHistory.length) {
+        chat.classList.add("hidden");
+        chat.innerHTML = "";
+        return;
+    }
+
+    chat.classList.remove("hidden");
+    chat.innerHTML = cycleQuestionHistory.map((item) => `
+        <article class="chat-bubble ${item.role === "user" ? "user" : "assistant"}">
+            <span class="chat-label">${item.role === "user" ? "You" : "Gemini"}</span>
+            <p>${escapeHtml(item.content)}</p>
+        </article>
+    `).join("");
+    chat.scrollTop = chat.scrollHeight;
+}
+
+function clearCycleChat() {
+    cycleQuestionHistory = [];
+    saveCycleChatHistory();
+    renderCycleChat();
 }
 
 async function startSession() {
@@ -89,6 +155,7 @@ function logout() {
     symptomEntries = [];
     userProfile = null;
     geminiInsightsCache = null;
+    cycleQuestionHistory = [];
     document.getElementById("appShell").classList.add("hidden");
     document.getElementById("loginPage").classList.remove("hidden");
     updateDailyCheckCard();
@@ -700,21 +767,24 @@ function renderGeminiInsights(data) {
 
 async function askCycleQuestion() {
     const input = document.getElementById("cycleQuestion");
-    const answer = document.getElementById("cycleAnswer");
     const sourceBadge = document.getElementById("questionSourceBadge");
-    if (!input || !answer || !currentUser) {
+    if (!input || !currentUser) {
         return;
     }
 
     const question = input.value.trim();
     if (question.length < 4) {
-        answer.classList.remove("hidden");
-        answer.textContent = "Please ask a fuller question.";
+        cycleQuestionHistory.push({ role: "assistant", content: "Please ask a fuller question." });
+        saveCycleChatHistory();
+        renderCycleChat();
         return;
     }
 
-    answer.classList.remove("hidden");
-    answer.textContent = "Thinking through your logs...";
+    cycleQuestionHistory.push({ role: "user", content: question });
+    cycleQuestionHistory.push({ role: "assistant", content: "Thinking through your logs..." });
+    saveCycleChatHistory();
+    renderCycleChat();
+    input.value = "";
 
     try {
         const response = await fetch("/api/cycle-question", {
@@ -722,19 +792,30 @@ async function askCycleQuestion() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 user_id: currentUser.id,
-                question
+                question,
+                history: cycleQuestionHistory.slice(0, -1)
             })
         });
         const result = await response.json();
         if (!response.ok) {
             throw new Error(result.detail || "Could not answer that question.");
         }
-        answer.textContent = result.answer;
+        cycleQuestionHistory[cycleQuestionHistory.length - 1] = {
+            role: "assistant",
+            content: result.answer
+        };
+        saveCycleChatHistory();
+        renderCycleChat();
         if (sourceBadge) {
             sourceBadge.textContent = result.source === "gemini" ? "Gemini" : "Local";
         }
     } catch (err) {
-        answer.textContent = err.message;
+        cycleQuestionHistory[cycleQuestionHistory.length - 1] = {
+            role: "assistant",
+            content: err.message
+        };
+        saveCycleChatHistory();
+        renderCycleChat();
         if (sourceBadge) {
             sourceBadge.textContent = "Local";
         }
@@ -918,7 +999,7 @@ async function enableBrowserReminder() {
 
     const permission = await Notification.requestPermission();
     if (permission === "granted") {
-        new Notification("CycleAI reminders enabled", {
+        new Notification("Samatva Cycle reminders enabled", {
             body: "You will see reminders while this app is open."
         });
         updateDailySnapshot();
@@ -934,7 +1015,7 @@ function maybeShowBrowserReminder(daysUntil) {
     const key = `cycleaiReminder:${toDateKey(new Date())}`;
 
     if (daysUntil <= reminderDays && !localStorage.getItem(key)) {
-        new Notification("CycleAI check-in", {
+        new Notification("Samatva Cycle check-in", {
             body: `Your next period may arrive in about ${daysUntil} day${daysUntil === 1 ? "" : "s"}.`
         });
         localStorage.setItem(key, "sent");

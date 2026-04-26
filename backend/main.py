@@ -213,6 +213,7 @@ class MessageRequest(BaseModel):
 class QuestionRequest(BaseModel):
     user_id: int
     question: str
+    history: list[dict[str, str]] = []
 
 
 class UserData(BaseModel):
@@ -312,17 +313,36 @@ def local_gemini_insight_fallback(cycles, symptoms):
     }
 
 
-def local_cycle_question_fallback(question, cycles, symptoms):
+def local_cycle_question_fallback(question, cycles, symptoms, reason="unavailable"):
     cycle_count = len(cycles)
     symptom_count = len(symptoms)
+    if reason == "missing_key":
+        intro = "Gemini is not configured yet."
+    elif reason == "request_failed":
+        intro = "Gemini is configured, but the request failed just now."
+    else:
+        intro = "Gemini is unavailable right now."
+
     return {
         "answer": (
-            f"I cannot use Gemini right now, but based on your saved history I can see "
-            f"{cycle_count} cycle entries and {symptom_count} symptom logs. "
-            f"For your question, please compare recent cycle length changes, symptom timing, and any notes you saved."
+            f"{intro}\n"
+            f"I can still see {cycle_count} cycle entries and {symptom_count} symptom logs.\n"
+            f"Look at cycle length changes, symptom timing, and any notes you saved."
         ),
         "source": "local",
     }
+
+
+def build_cycle_chat_history(history):
+    lines = []
+    for item in history[-8:]:
+        role = (item.get("role") or "user").strip().lower()
+        content = (item.get("content") or "").strip()
+        if not content:
+            continue
+        label = "User" if role == "user" else "Assistant"
+        lines.append(f"{label}: {content}")
+    return "\n".join(lines) if lines else "No earlier conversation."
 
 
 @app.post("/api/login")
@@ -612,7 +632,7 @@ def download_report(user_id: int):
         raise HTTPException(status_code=404, detail="User not found.")
 
     lines = [
-        "CycleAI Health Report",
+        "Samatva Cycle Health Report",
         f"Name: {user['display_name']}",
         f"Email: {user['email'] or 'Not saved'}",
         f"Mobile: {user['mobile'] or 'Not saved'}",
@@ -768,9 +788,10 @@ def cycle_question(data: QuestionRequest):
     fallback = local_cycle_question_fallback(question, cycles, symptoms)
     api_key = get_gemini_api_key()
     if not api_key:
-        return fallback
+        return local_cycle_question_fallback(question, cycles, symptoms, reason="missing_key")
 
     snapshot = build_data_snapshot(user, cycles, symptoms)
+    prior_chat = build_cycle_chat_history(data.history)
     try:
         from google import genai
         from google.genai import types
@@ -778,12 +799,19 @@ def cycle_question(data: QuestionRequest):
         client = genai.Client(api_key=api_key)
         response = client.models.generate_content(
             model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-            contents=f"{snapshot}\n\nUser question: {question}",
+            contents=(
+                f"{snapshot}\n\n"
+                f"Earlier conversation:\n{prior_chat}\n\n"
+                f"Latest user question: {question}"
+            ),
             config=types.GenerateContentConfig(
                 system_instruction=(
                     "You are answering questions inside a period-tracking app. "
-                    "Use only the provided cycle and symptom history. "
-                    "Be warm, short, and medically cautious. Never diagnose. "
+                    "Continue the ongoing conversation naturally. "
+                    "Use only the provided cycle and symptom history plus the earlier conversation context. "
+                    "Be warm, medically cautious, and conversational, like a calm doctor-friend. Never diagnose. "
+                    "Reply in 2 to 5 short chat lines, not a long paragraph. "
+                    "Keep each line compact and natural. "
                     "If the data is too thin, say so clearly and suggest what to track next."
                 ),
                 temperature=0.4,
@@ -792,7 +820,7 @@ def cycle_question(data: QuestionRequest):
         )
         return {"answer": (response.text or "").strip() or fallback["answer"], "source": "gemini"}
     except Exception:
-        return fallback
+        return local_cycle_question_fallback(question, cycles, symptoms, reason="request_failed")
 
 
 @app.post("/predict")

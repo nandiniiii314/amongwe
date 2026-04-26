@@ -23,7 +23,7 @@
     --berry: #a24168;
     --berry-dark: #7b2f52;
     --berry-soft: rgba(162, 65, 104, 0.12);
-    --coral: #ff997f;
+    --coral: #f3a8c3;
     --sage: #5e8f79;
     --gold: #d8a067;
     --white: #ffffff;
@@ -75,7 +75,7 @@ body::before {
     right: 6%;
     width: 280px;
     height: 280px;
-    background: rgba(255, 156, 122, 0.24);
+    background: rgba(243, 168, 195, 0.28);
 }
 
 .aurora-two {
@@ -150,8 +150,10 @@ body::before {
     border-radius: 32px;
     color: var(--white);
     background:
-        linear-gradient(180deg, rgba(28, 11, 22, 0.15), rgba(28, 11, 22, 0.72)),
-        url("https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=84") center/cover;
+        linear-gradient(180deg, rgba(142, 51, 104, 0.18), rgba(73, 23, 48, 0.76)),
+        radial-gradient(circle at top left, rgba(255, 226, 237, 0.74), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(244, 176, 209, 0.54), transparent 34%),
+        linear-gradient(140deg, #fff4f8, #ffdbe9);
     box-shadow: var(--shadow);
 }
 
@@ -162,9 +164,15 @@ body::before {
 }
 
 .login-art::before {
-    inset: 18px;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 26px;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(159, 51, 113, 0.12), rgba(65, 22, 43, 0.18)),
+        radial-gradient(circle at top left, rgba(255, 236, 244, 0.62), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(255, 190, 220, 0.42), transparent 30%),
+        url("https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1800&q=84") center/cover;
+    background-blend-mode: multiply, screen, screen, normal;
+    filter: hue-rotate(-48deg) saturate(0.72) brightness(1.2);
+    opacity: 0.98;
 }
 
 .login-art::after {
@@ -855,6 +863,12 @@ textarea {
     z-index: 1;
 }
 
+.ask-card-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .ask-card textarea,
 #cycleAnswer,
 #cycleMessage,
@@ -866,6 +880,52 @@ textarea {
 
 .ask-card textarea {
     min-height: 136px;
+}
+
+.chat-thread {
+    display: grid;
+    gap: 12px;
+    max-height: 320px;
+    margin-bottom: 16px;
+    padding: 6px;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.46);
+}
+
+.chat-bubble {
+    display: grid;
+    gap: 6px;
+    max-width: 92%;
+    padding: 12px 14px;
+    border: 1px solid rgba(162, 65, 104, 0.1);
+    border-radius: 18px 18px 18px 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.chat-bubble.user {
+    justify-self: end;
+    border-radius: 18px 18px 8px 18px;
+    background: linear-gradient(135deg, rgba(162, 65, 104, 0.14), rgba(243, 168, 195, 0.2));
+}
+
+.chat-bubble.assistant {
+    justify-self: start;
+    background: rgba(255, 255, 255, 0.84);
+}
+
+.chat-label {
+    color: var(--berry-dark);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.chat-bubble p {
+    color: var(--ink);
+    white-space: pre-wrap;
+    line-height: 1.45;
 }
 
 .insight-stack {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CycleAI</title>
+    <title>Samatva Cycle</title>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650;9..144,760&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -15,7 +15,7 @@
     <section id="loginPage" class="login-shell">
         <div class="login-art">
             <div class="login-art-content">
-                <p class="eyebrow">CycleAI</p>
+                <p class="eyebrow">Samatva Cycle</p>
                 <h1>See your cycle in motion.</h1>
                 <p>A more vivid way to track periods, symptoms, BMI, and PCOD risk signals in one private place.</p>
 
@@ -67,8 +67,8 @@
         <aside class="sidebar">
             <div class="sidebar-panel">
                 <div class="logo">
-                    <p class="eyebrow">CycleAI</p>
-                    <h2>CycleAI</h2>
+                    <p class="eyebrow">Samatva Cycle</p>
+                    <h2>Samatva Cycle</h2>
                     <p id="userBadge">Hello</p>
                 </div>
 
@@ -220,16 +220,19 @@
                     <div class="card ask-card">
                         <div class="section-heading">
                             <h3>Ask About My Cycle</h3>
-                            <span id="questionSourceBadge" class="source-badge">Gemini</span>
+                            <div class="ask-card-actions">
+                                <span id="questionSourceBadge" class="source-badge">Gemini</span>
+                                <button onclick="clearCycleChat()" class="text-button">Clear</button>
+                            </div>
                         </div>
+                        <div id="cycleAnswer" class="chat-thread hidden"></div>
                         <div class="form-group">
                             <label for="cycleQuestion">Question</label>
                             <textarea id="cycleQuestion" placeholder="Why was my last cycle longer? What symptom pattern should I watch?"></textarea>
                         </div>
                         <div class="button-row">
-                            <button onclick="askCycleQuestion()" class="btn-primary">Ask Gemini</button>
+                            <button onclick="askCycleQuestion()" class="btn-primary">Send message</button>
                         </div>
-                        <div id="cycleAnswer" class="result-card hidden"></div>
                     </div>
                 </div>
 
