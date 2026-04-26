@@ -4,11 +4,10 @@
 gemini_api_key/
 gemini_api_key/.env
 gemini_api_key/GEMINI_API_KEY.txt
-groq_api_key/
-groq-api-key/
-groq_keys/
 secrets/
 backend/data/
 *.sqlite3
 __pycache__/
 *.pyc
+ml_model/model.pkl
+ml_model/scaler.pkl
