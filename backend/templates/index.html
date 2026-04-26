@@ -457,7 +457,11 @@
                     <div class="card">
                         <h3>Export</h3>
                         <p>Download a PDF with cycle entries and symptom logs.</p>
-                        <button onclick="downloadReport()" class="btn-primary">Download PDF</button>
+                        <div class="button-row">
+                            <button onclick="downloadReport()" class="btn-primary">Download PDF</button>
+                            <button onclick="emailReport()" class="btn-secondary">Email report</button>
+                        </div>
+                        <p id="emailReportStatus" class="status-text"></p>
                     </div>
                     <div class="card">
                         <div class="section-heading">

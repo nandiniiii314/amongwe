@@ -1,8 +1,10 @@
 from pathlib import Path
 import hashlib
+import json
 import os
 import re
 import sqlite3
+from urllib import error, request
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
@@ -56,6 +58,76 @@ def get_gemini_api_key():
         return key_file.read_text(encoding="utf-8").strip()
 
     return None
+
+
+def get_resend_api_key():
+    return (os.getenv("RESEND_API_KEY") or "").strip() or None
+
+
+def get_email_sender():
+    return (os.getenv("EMAIL_FROM") or "").strip() or None
+
+
+def get_app_base_url():
+    return (os.getenv("APP_BASE_URL") or "http://127.0.0.1:8000").strip()
+
+
+def is_email_enabled():
+    return bool(get_resend_api_key() and get_email_sender())
+
+
+def send_email_via_resend(to_email, subject, html):
+    api_key = get_resend_api_key()
+    sender = get_email_sender()
+    if not api_key or not sender:
+        return {"sent": False, "reason": "not_configured"}
+
+    payload = json.dumps(
+        {
+            "from": sender,
+            "to": [to_email],
+            "subject": subject,
+            "html": html,
+        }
+    ).encode("utf-8")
+    req = request.Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        method="POST",
+    )
+
+    try:
+        with request.urlopen(req, timeout=15) as response:
+            raw = response.read().decode("utf-8")
+            data = json.loads(raw) if raw else {}
+            return {"sent": True, "id": data.get("id")}
+    except error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", "replace")
+        return {"sent": False, "reason": f"http_{exc.code}", "detail": detail}
+    except Exception as exc:
+        return {"sent": False, "reason": "request_failed", "detail": str(exc)}
+
+
+def build_welcome_email(name):
+    app_url = get_app_base_url()
+    safe_name = name or "there"
+    return f"""
+    <div style="font-family: Arial, sans-serif; color: #2b1c28; line-height: 1.6;">
+        <h2 style="margin-bottom: 8px;">Welcome to Samatva Cycle</h2>
+        <p>Hi {safe_name},</p>
+        <p>Your account is ready. You can start tracking periods, symptoms, and cycle patterns in one place.</p>
+        <p>
+            <a href="{app_url}" style="display: inline-block; padding: 10px 16px; background: #a24168; color: #ffffff; text-decoration: none; border-radius: 8px;">
+                Open Samatva Cycle
+            </a>
+        </p>
+        <p style="color: #5f4b57;">This message was sent from Samatva Cycle.</p>
+    </div>
+    """
 
 
 def init_db():
@@ -216,6 +288,11 @@ class QuestionRequest(BaseModel):
     history: list[dict[str, str]] = []
 
 
+class EmailReportRequest(BaseModel):
+    user_id: int
+    email: str | None = None
+
+
 class UserData(BaseModel):
     age: float
     bmi: float
@@ -345,6 +422,47 @@ def build_cycle_chat_history(history):
     return "\n".join(lines) if lines else "No earlier conversation."
 
 
+def build_report_email_html(user, cycles, symptoms):
+    cycle_items = "".join(
+        f"<li>{row['last_period_date']} | {row['cycle_length']}-day cycle</li>"
+        for row in cycles[:8]
+    ) or "<li>No cycle entries yet.</li>"
+    symptom_items = "".join(
+        "<li>"
+        + f"{row['entry_date']} | "
+        + ", ".join(
+            item
+            for item in [
+                row["flow"],
+                row["mood"],
+                "cramps" if row["cramps"] else "",
+                "headache" if row["headache"] else "",
+                "acne" if row["acne"] else "",
+                "cravings" if row["cravings"] else "",
+                f"sleep {row['sleep_quality']}/5" if row["sleep_quality"] else "",
+            ]
+            if item
+        )
+        + (f" | {row['notes']}" if row["notes"] else "")
+        + "</li>"
+        for row in symptoms[:10]
+    ) or "<li>No symptom entries yet.</li>"
+
+    return f"""
+    <div style="font-family: Arial, sans-serif; color: #2b1c28; line-height: 1.6;">
+        <h2 style="margin-bottom: 8px;">Samatva Cycle Summary</h2>
+        <p><strong>Name:</strong> {user['display_name']}</p>
+        <p><strong>Email:</strong> {user['email'] or 'Not saved'}</p>
+        <p><strong>Mobile:</strong> {user['mobile'] or 'Not saved'}</p>
+        <h3>Recent cycle entries</h3>
+        <ul>{cycle_items}</ul>
+        <h3>Recent symptom logs</h3>
+        <ul>{symptom_items}</ul>
+        <p style="color: #5f4b57;">Shared from Samatva Cycle.</p>
+    </div>
+    """
+
+
 @app.post("/api/login")
 def login(data: LoginData):
     display_name = data.display_name.strip()
@@ -384,6 +502,13 @@ def login(data: LoginData):
             (display_name, email, mobile, password_hash),
         )
         user_id = cursor.lastrowid
+
+    if is_email_enabled():
+        send_email_via_resend(
+            email,
+            "Welcome to Samatva Cycle",
+            build_welcome_email(display_name),
+        )
 
     return {"id": user_id, "display_name": display_name, "email": email, "mobile": mobile}
 
@@ -667,6 +792,53 @@ def download_report(user_id: int):
         media_type="application/pdf",
         headers={"Content-Disposition": "attachment; filename=cycleai-report.pdf"},
     )
+
+
+@app.post("/api/report/email")
+def email_report(data: EmailReportRequest):
+    if not is_email_enabled():
+        raise HTTPException(status_code=400, detail="Email sending is not configured yet.")
+
+    with get_db() as db:
+        user = db.execute(
+            "SELECT display_name, email, mobile FROM users WHERE id = ?",
+            (data.user_id,),
+        ).fetchone()
+        cycles = db.execute(
+            """
+            SELECT last_period_date, cycle_length, created_at
+            FROM cycle_entries
+            WHERE user_id = ?
+            ORDER BY created_at DESC
+            """,
+            (data.user_id,),
+        ).fetchall()
+        symptoms = db.execute(
+            """
+            SELECT entry_date, flow, mood, cramps, headache, acne, cravings, sleep_quality, notes
+            FROM symptom_entries
+            WHERE user_id = ?
+            ORDER BY entry_date DESC
+            """,
+            (data.user_id,),
+        ).fetchall()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    target_email = (data.email or user["email"] or "").strip().lower()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", target_email):
+        raise HTTPException(status_code=400, detail="A valid target email is required.")
+
+    result = send_email_via_resend(
+        target_email,
+        "Your Samatva Cycle summary",
+        build_report_email_html(user, cycles, symptoms),
+    )
+    if not result.get("sent"):
+        raise HTTPException(status_code=502, detail="Could not send the email right now.")
+
+    return {"sent": True, "email": target_email}
 
 
 @app.post("/api/ai-message")

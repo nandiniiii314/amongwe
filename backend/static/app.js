@@ -991,6 +991,29 @@ function downloadReport() {
     window.location.href = `/api/report/${currentUser.id}.pdf`;
 }
 
+async function emailReport() {
+    const status = document.getElementById("emailReportStatus");
+    if (!currentUser || !status) {
+        return;
+    }
+
+    status.textContent = "Sending report email...";
+    try {
+        const response = await fetch("/api/report/email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: currentUser.id })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            throw new Error(result.detail || "Could not send the report email.");
+        }
+        status.textContent = `Report email sent to ${result.email}.`;
+    } catch (err) {
+        status.textContent = err.message;
+    }
+}
+
 async function enableBrowserReminder() {
     if (!("Notification" in window)) {
         alert("Browser notifications are not available here.");
