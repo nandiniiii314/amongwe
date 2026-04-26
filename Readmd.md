@@ -1,73 +1,75 @@
-# 🌸 AI-Powered Smart Period Tracking & PCOD Risk Prediction System
+# CycleAI - Smart Period Tracking and PCOD Risk Prediction
 
-An intelligent health-tech solution that uses machine learning 🤖 to track menstrual cycles and predict PCOD risk. This project helps women gain personalized health insights, enabling early detection and better healthcare decisions.
+CycleAI helps users track menstrual cycle dates, estimate the next period, calculate BMI, and run a PCOD risk prediction from basic health inputs.
 
----
+## Features
 
-## 🚀 Features
+- Welcome/login page before the dashboard
+- Name, email, and password setup with basic password strength validation
+- Mobile number saved in the user profile record
+- SQLite-backed cycle history
+- Period tracker with next-period prediction
+- Random cycle thoughts pop-up in the tracker
+- BMI calculator inside the PCOD predictor
+- PCOD risk score powered by a scikit-learn model
+- In-app cycle messages with optional Gemini AI generation
+- Browser reminders while the app is open
+- Symptom and mood logging
+- Calendar view for saved and predicted period dates
+- Profile defaults for height, weight, average cycle, and reminders
+- PDF report export for cycle and symptom history
 
-- 📊 Smart cycle tracking (dates, flow, mood, symptoms)
-- 🤖 ML-based cycle prediction (even for irregular cycles)
-- ⚠️ PCOD risk scoring (0–100%)
-- 📈 Interactive health dashboard (graphs & trends)
-- ⏰ Smart reminders (periods, medication, doctor visits)
-- 📄 Downloadable health reports
+## Tech Stack
 
----
+- Backend: FastAPI
+- Frontend: HTML, CSS, JavaScript
+- Database: SQLite
+- ML: scikit-learn, pandas, numpy, joblib
 
-## 🧠 Machine Learning Models
-
-- Logistic Regression  
-- Random Forest  
-- LSTM (Time-Series)  
-- XGBoost  
-
----
-
-## 🛠️ Tech Stack
-
-- Frontend: React.js, Tailwind CSS  
-- Backend: FastAPI (Python)  
-- Database: SQLite  
-- ML: Scikit-learn, TensorFlow  
-
----
-
-## 💡 Impact
-
-- Early detection of PCOD  
-- Improved health awareness  
-- Personalized insights for better decisions  
-
----
-
-## 🔮 Future Scope
-
-- AI chatbot 🤖  
-- Doctor integration 👩‍⚕️  
-- Multilingual support 🌐  
-- Wearable integration ⌚  
-
----
-
-## 👩‍💻 Team
-
-**Team AmongWe**  
-Elite Her Hackathon – Health-Tech Track  
-
----
-
-## 📌 How to Run
+## Setup
 
 ```bash
-# Clone repo
-git clone https://github.com/nandiniiii314/amongwe.git
-
-# Go to project folder
-cd amongwe
-
-# Install dependencies
 pip install -r requirements.txt
+python ml_model/train_model.py
+```
 
-# Run backend
-python app.py
+## Run
+
+From the project root:
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8000
+```
+
+Local SQLite data is stored in `backend/data/cycleai.sqlite3` and is ignored by Git.
+
+## Optional Gemini Setup
+
+Edit the local `.env` file in the project root:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_MODEL=gemini-2.5-flash
+```
+
+`.env` is ignored by Git. Without a Gemini key, CycleAI still shows local non-AI cycle messages.
+
+You can also create an ignored folder named `gemini_api_key` and put either:
+
+```text
+gemini_api_key/.env
+```
+
+with `GEMINI_API_KEY=...`, or:
+
+```text
+gemini_api_key/GEMINI_API_KEY.txt
+```
+
+with only the key text inside.

@@ -3,146 +3,507 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CycleAI - PCOD Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>CycleAI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,650;9..144,760&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="sidebar">
-        <div class="logo">
-            <h2>CycleAI</h2>
-        </div>
-        <nav>
-            <button class="nav-button active" data-page="dashboard" onclick="showPage('dashboard')">Dashboard</button>
-            <button class="nav-button" data-page="tracker" onclick="showPage('tracker')">Period Tracker</button>
-            <button class="nav-button" data-page="predictor" onclick="showPage('predictor')">PCOD Predictor</button>
-            <button class="nav-button secondary" onclick="toggleTheme()">Toggle Theme</button>
-        </nav>
-    </div>
+    <div class="aurora aurora-one"></div>
+    <div class="aurora aurora-two"></div>
+    <div class="grain"></div>
 
-    <div class="main">
-        <div id="dashboard" class="page">
-            <div class="page-header">
-                <h1>Dashboard</h1>
-                <p>Your cycle overview appears here after you save your last period date in the tracker.</p>
-            </div>
+    <section id="loginPage" class="login-shell">
+        <div class="login-art">
+            <div class="login-art-content">
+                <p class="eyebrow">CycleAI</p>
+                <h1>See your cycle in motion.</h1>
+                <p>A more vivid way to track periods, symptoms, BMI, and PCOD risk signals in one private place.</p>
 
-            <div class="card welcome-card">
-                <h2>Track your cycle with clarity.</h2>
-                <p>Use the period tracker to save your latest cycle details and keep your dashboard up to date.</p>
-            </div>
-
-            <div class="stats-row">
-                <div class="card stat-card">
-                    <h3>Current Cycle Day</h3>
-                    <p class="stat-number" id="current-day">--</p>
-                </div>
-                <div class="card stat-card">
-                    <h3>Next Period Date</h3>
-                    <p class="stat-number stat-text" id="next-period">Set in tracker</p>
-                </div>
-                <div class="card stat-card">
-                    <h3>Days Until Next</h3>
-                    <p class="stat-number" id="days-until">--</p>
+                <div class="hero-pill-row">
+                    <span class="hero-pill">Cycle timeline</span>
+                    <span class="hero-pill">Smart insights</span>
+                    <span class="hero-pill">Private on device</span>
                 </div>
             </div>
 
-            <div class="dashboard-grid">
-                <div class="card tips-card">
-                    <h3>Health Tip</h3>
-                    <p id="tip-text">Stay hydrated and maintain a balanced diet to support hormonal balance.</p>
+            <div class="login-glass-stack">
+                <div class="login-mini-card">
+                    <span>Predicted window</span>
+                    <strong>Adaptive countdown</strong>
                 </div>
-
-                <div class="card prompt-card">
-                    <h3>Update your cycle details</h3>
-                    <p>Open the period tracker, enter your last period date and cycle length, and the dashboard will refresh automatically.</p>
-                    <button onclick="showPage('tracker')" class="btn-primary">Open Period Tracker</button>
+                <div class="login-mini-card">
+                    <span>Daily rhythm</span>
+                    <strong>Symptoms and mood in one flow</strong>
                 </div>
-            </div>
-
-            <div class="card history-card">
-                <h3>Cycle History</h3>
-                <ul id="history-list" class="history-list">
-                    <li>No history yet. Save your cycle info to start tracking.</li>
-                </ul>
             </div>
         </div>
 
-        <div id="tracker" class="page hidden">
-            <div class="page-header">
-                <h1>Period Tracker</h1>
-                <p>Save your latest period date here to update the dashboard and calculate your next period.</p>
+        <div class="login-panel">
+            <p class="eyebrow">Create your space</p>
+            <h2>Welcome back to your rhythm.</h2>
+            <p class="login-copy">Set up a local profile so your cycle history, notes, predictions, and Gemini summaries stay connected on this device.</p>
+
+            <div class="login-form">
+                <label for="displayName">Name</label>
+                <input id="displayName" type="text" placeholder="Your name" autocomplete="name">
+
+                <label for="email">Email</label>
+                <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+
+                <label for="mobile">Mobile Number</label>
+                <input id="mobile" type="tel" placeholder="+91 98765 43210" autocomplete="tel">
+
+                <label for="password">Set Password</label>
+                <input id="password" type="password" placeholder="8+ chars, 1 capital, 1 special" autocomplete="new-password">
+                <p class="input-hint">Use at least one capital letter and one special character.</p>
+
+                <button onclick="startSession()" class="btn-primary full-width">Begin</button>
+                <p id="loginError" class="form-error"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="appShell" class="app-shell hidden">
+        <aside class="sidebar">
+            <div class="sidebar-panel">
+                <div class="logo">
+                    <p class="eyebrow">CycleAI</p>
+                    <h2>CycleAI</h2>
+                    <p id="userBadge">Hello</p>
+                </div>
+
+                <nav>
+                    <button class="nav-button active" data-page="dashboard" onclick="showPage('dashboard')"><span>Dashboard</span></button>
+                    <button class="nav-button" data-page="tracker" onclick="showPage('tracker')"><span>Period Tracker</span></button>
+                    <button class="nav-button" data-page="symptoms" onclick="showPage('symptoms')"><span>Symptoms</span></button>
+                    <button class="nav-button" data-page="calendar" onclick="showPage('calendar')"><span>Calendar</span></button>
+                    <button class="nav-button" data-page="predictor" onclick="showPage('predictor')"><span>PCOD Predictor</span></button>
+                    <button class="nav-button" data-page="reports" onclick="showPage('reports')"><span>Reports</span></button>
+                    <button class="nav-button" data-page="profile" onclick="showPage('profile')"><span>Profile</span></button>
+                    <button class="nav-button secondary" onclick="logout()"><span>Log out</span></button>
+                </nav>
+
+                <div class="sidebar-glow-card">
+                    <div class="sidebar-check-header">
+                        <p class="eyebrow">Daily check</p>
+                        <span id="dailyCheckBadge" class="status-pill">Waiting</span>
+                    </div>
+                    <h3 id="dailyCheckTitle">Small notes turn into patterns fast.</h3>
+                    <p id="dailyCheckBody">Keep one gentle log today so tomorrow's view has more context.</p>
+                    <button id="dailyCheckAction" onclick="openDailyCheck()" class="btn-secondary full-width">Open daily check</button>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div id="dashboard" class="page">
+                <div class="page-header">
+                    <p class="eyebrow">Overview</p>
+                    <h1>Dashboard</h1>
+                    <p id="dashboardIntro">Your cycle overview appears here after you save your last period date.</p>
+                </div>
+
+                <section class="dashboard-hero">
+                    <div class="dashboard-hero-copy">
+                        <div class="hero-heading">
+                            <p class="eyebrow">Today's rhythm</p>
+                            <h2>Track what your body has been quietly saying.</h2>
+                            <p>A clearer dashboard for your countdown, symptom pace, and Gemini-led reflections.</p>
+                        </div>
+
+                        <div class="hero-status-grid">
+                            <article class="hero-stat">
+                                <span>Predicted next period</span>
+                                <strong id="next-period">Set in tracker</strong>
+                            </article>
+                            <article class="hero-stat">
+                                <span>Days until next</span>
+                                <strong id="days-until">--</strong>
+                            </article>
+                            <article class="hero-stat">
+                                <span>Today</span>
+                                <strong id="heroTodayStatus">Waiting for cycle data</strong>
+                            </article>
+                        </div>
+
+                        <div class="hero-action-row">
+                            <button onclick="showPage('tracker')" class="btn-primary">Add period date</button>
+                            <button onclick="showPage('symptoms')" class="btn-secondary">Log symptoms</button>
+                        </div>
+                    </div>
+
+                    <div class="cycle-visual-card">
+                        <div class="cycle-ring-shell">
+                            <div id="cycleRing" class="cycle-ring">
+                                <div class="cycle-ring-core">
+                                    <span>Current cycle</span>
+                                    <strong id="current-day">--</strong>
+                                    <p id="cycleRingCaption">No cycle saved yet</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cycle-visual-meta">
+                            <p class="eyebrow">Live tracker</p>
+                            <h3 id="cycleRingSubtext">Add your last period date to light this up.</h3>
+                            <div class="mini-status-row">
+                                <span class="mini-status-chip">Gemini insights</span>
+                                <span class="mini-status-chip">Symptom memory</span>
+                                <span class="mini-status-chip">Export ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="dashboard-grid">
+                    <div class="card message-card">
+                        <div class="section-heading">
+                            <h3>Cycle Message</h3>
+                            <button onclick="refreshAiMessage()" class="text-button">Refresh</button>
+                        </div>
+                        <p id="cycleMessage">Add your last period date to unlock cycle reminders and care notes.</p>
+                        <div class="button-row">
+                            <button onclick="enableBrowserReminder()" class="btn-secondary">Allow browser reminder</button>
+                        </div>
+                    </div>
+
+                    <div class="card snapshot-card">
+                        <div class="section-heading">
+                            <h3>Today at a glance</h3>
+                            <button onclick="showPage('symptoms')" class="text-button">Log symptoms</button>
+                        </div>
+                        <div id="dailySnapshot" class="snapshot-list"></div>
+                    </div>
+
+                    <div class="card care-card">
+                        <div class="section-heading">
+                            <h3>Care Plan</h3>
+                            <span id="carePlanLabel">Waiting for cycle data</span>
+                        </div>
+                        <ul id="carePlanList" class="care-list">
+                            <li>Add your latest period date to get a useful plan.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card tips-card">
+                        <div class="section-heading">
+                            <h3>Today's Insight</h3>
+                            <span id="geminiSourceBadge" class="source-badge">Local</span>
+                        </div>
+                        <p id="tip-text">Add cycle and symptom history to unlock a more personal daily insight.</p>
+                    </div>
+
+                    <div class="card changes-card">
+                        <h3>Recent Changes</h3>
+                        <ul id="changesList" class="care-list">
+                            <li>Save cycle and symptom data to spot changes over time.</li>
+                        </ul>
+                    </div>
+
+                    <div class="card ai-insights-card">
+                        <div class="section-heading">
+                            <h3>Gemini Insights</h3>
+                            <button onclick="loadGeminiInsights(true)" class="text-button">Refresh</button>
+                        </div>
+                        <div class="insight-stack">
+                            <div>
+                                <p class="eyebrow">Insight</p>
+                                <p id="geminiInsight">Add cycle and symptom history to unlock a smarter summary.</p>
+                            </div>
+                            <div>
+                                <p class="eyebrow">Pattern</p>
+                                <p id="geminiPattern">Gemini can look for trends once you have a few logs saved.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card ask-card">
+                        <div class="section-heading">
+                            <h3>Ask About My Cycle</h3>
+                            <span id="questionSourceBadge" class="source-badge">Gemini</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="cycleQuestion">Question</label>
+                            <textarea id="cycleQuestion" placeholder="Why was my last cycle longer? What symptom pattern should I watch?"></textarea>
+                        </div>
+                        <div class="button-row">
+                            <button onclick="askCycleQuestion()" class="btn-primary">Ask Gemini</button>
+                        </div>
+                        <div id="cycleAnswer" class="result-card hidden"></div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <button onclick="showPage('tracker')" class="btn-secondary">Add period</button>
+                    <button onclick="showPage('symptoms')" class="btn-secondary">Log symptoms</button>
+                    <button onclick="showPage('calendar')" class="btn-secondary">View calendar</button>
+                    <button onclick="showPage('reports')" class="btn-secondary">Export report</button>
+                </div>
+
+                <div class="card history-card">
+                    <h3>Cycle History</h3>
+                    <ul id="history-list" class="history-list">
+                        <li>No history yet. Save your cycle info to start tracking.</li>
+                    </ul>
+                </div>
             </div>
 
-            <div class="tracker-layout">
+            <div id="symptoms" class="page hidden">
+                <div class="page-header">
+                    <p class="eyebrow">Daily log</p>
+                    <h1>Symptoms</h1>
+                    <p>Log how the day felt so patterns have somewhere to land.</p>
+                </div>
+
+                <div class="tracker-layout">
+                    <div class="card">
+                        <div class="form-group">
+                            <label for="symptomDate">Date</label>
+                            <input type="date" id="symptomDate">
+                        </div>
+                        <div class="grid compact-grid">
+                            <div class="form-group">
+                                <label for="flow">Flow</label>
+                                <select id="flow">
+                                    <option value="">Choose</option>
+                                    <option>Light</option>
+                                    <option>Medium</option>
+                                    <option>Heavy</option>
+                                    <option>Spotting</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="mood">Mood</label>
+                                <select id="mood">
+                                    <option value="">Choose</option>
+                                    <option>Calm</option>
+                                    <option>Low</option>
+                                    <option>Anxious</option>
+                                    <option>Irritable</option>
+                                    <option>Energetic</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="sleepQuality">Sleep</label>
+                                <select id="sleepQuality">
+                                    <option value="">Choose</option>
+                                    <option value="1">1 - Poor</option>
+                                    <option value="2">2</option>
+                                    <option value="3">3</option>
+                                    <option value="4">4</option>
+                                    <option value="5">5 - Great</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="check-row">
+                            <label><input type="checkbox" id="cramps"> Cramps</label>
+                            <label><input type="checkbox" id="headache"> Headache</label>
+                            <label><input type="checkbox" id="symptomAcne"> Acne</label>
+                            <label><input type="checkbox" id="cravings"> Cravings</label>
+                        </div>
+                        <div class="form-group">
+                            <label for="symptomNotes">Notes</label>
+                            <textarea id="symptomNotes" placeholder="Anything worth remembering?"></textarea>
+                        </div>
+                        <button onclick="saveSymptoms()" class="btn-primary">Save symptoms</button>
+                        <div id="symptomResult" class="result-card hidden"></div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Recent Logs</h3>
+                        <ul id="symptomList" class="history-list">
+                            <li>No symptom logs yet.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="calendar" class="page hidden">
+                <div class="page-header">
+                    <p class="eyebrow">Month view</p>
+                    <h1>Calendar</h1>
+                    <p>A simple month view for saved period starts and the next predicted date.</p>
+                </div>
                 <div class="card">
-                    <div class="form-group">
-                        <label for="date">Last Period Date</label>
-                        <input type="date" id="date">
+                    <div class="section-heading">
+                        <h3 id="calendarTitle">This month</h3>
+                        <button onclick="renderCalendar()" class="btn-secondary">Refresh calendar</button>
                     </div>
-
-                    <div class="form-group">
-                        <label for="cycle">Cycle Length (days)</label>
-                        <input type="number" id="cycle" placeholder="28" min="21" max="35">
-                    </div>
-
-                    <button onclick="calc()" class="btn-primary">Save and Calculate</button>
-
-                    <div id="resultDate" class="result-card hidden"></div>
-                </div>
-
-                <div class="card tracker-note-card">
-                    <h3>Tracker to dashboard flow</h3>
-                    <p>When you save here, your last period date and cycle length are stored locally in the browser.</p>
-                    <p>The dashboard then shows your current cycle day, the predicted next period date, and the remaining days.</p>
-                </div>
-            </div>
-        </div>
-
-        <div id="predictor" class="page hidden">
-            <div class="page-header">
-                <h1>PCOD Risk Predictor</h1>
-                <p>Enter your health information below to estimate PCOD risk and review tailored suggestions.</p>
-            </div>
-
-            <div class="card">
-                <div class="grid">
-                    <div class="form-group">
-                        <label for="age">Age (years)</label>
-                        <input id="age" placeholder="Enter your age" type="number">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="bmi">BMI</label>
-                        <input id="bmi" placeholder="Enter your BMI" type="number" step="0.1">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="cycle_length">Cycle Length (days)</label>
-                        <input id="cycle_length" placeholder="Enter cycle length" type="number">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="weight_gain">Weight Gain (Y/N)</label>
-                        <input id="weight_gain" placeholder="1 for Yes, 0 for No" type="number" min="0" max="1">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="hair_growth">Hair Growth (Y/N)</label>
-                        <input id="hair_growth" placeholder="1 for Yes, 0 for No" type="number" min="0" max="1">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="acne">Acne (Y/N)</label>
-                        <input id="acne" placeholder="1 for Yes, 0 for No" type="number" min="0" max="1">
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                    <div class="calendar-legend">
+                        <span><b class="dot saved"></b>Saved period start</span>
+                        <span><b class="dot predicted"></b>Predicted next period</span>
                     </div>
                 </div>
-
-                <button onclick="predict()" class="btn-primary">Predict Risk</button>
-
-                <div id="loading" class="spinner hidden">Analyzing your data...</div>
-                <div id="output" class="result-box"></div>
             </div>
+
+            <div id="tracker" class="page hidden">
+                <div class="page-header">
+                    <p class="eyebrow">Cycle entry</p>
+                    <h1>Period Tracker</h1>
+                    <p>Save your latest period date to update predictions and keep a clean cycle log.</p>
+                </div>
+
+                <div class="tracker-layout">
+                    <div class="card">
+                        <div class="form-group">
+                            <label for="date">Last Period Date</label>
+                            <input type="date" id="date">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cycle">Cycle Length (days)</label>
+                            <input type="number" id="cycle" placeholder="28" min="21" max="45">
+                        </div>
+
+                        <button onclick="calc()" class="btn-primary">Save and Calculate</button>
+                        <div id="resultDate" class="result-card hidden"></div>
+                    </div>
+
+                    <div class="card tracker-note-card">
+                        <p class="eyebrow">Soft prompt</p>
+                        <h3>Cycle Thought</h3>
+                        <p id="trackerThought">Small notes become useful patterns after a few cycles.</p>
+                        <button onclick="showThoughtPopup()" class="btn-secondary">Random thought</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="predictor" class="page hidden">
+                <div class="page-header">
+                    <p class="eyebrow">Model estimate</p>
+                    <h1>PCOD Risk Predictor</h1>
+                    <p>Enter your health information to estimate risk. This is a guide, not a diagnosis.</p>
+                </div>
+
+                <div class="card">
+                    <div class="bmi-panel">
+                        <div>
+                            <h3>BMI Calculator</h3>
+                            <p>BMI = weight in kg / (height in meters x height in meters).</p>
+                        </div>
+                        <div class="mini-grid">
+                            <input id="height_cm" placeholder="Height cm" type="number" min="100" max="230">
+                            <input id="weight_kg" placeholder="Weight kg" type="number" min="25" max="250">
+                            <button onclick="calculateBmi()" class="btn-secondary">Calculate BMI</button>
+                        </div>
+                    </div>
+
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="age">Age (years)</label>
+                            <input id="age" placeholder="Enter your age" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="bmi">BMI</label>
+                            <input id="bmi" placeholder="Use calculator or enter BMI" type="number" step="0.1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="cycle_length">Cycle Length (days)</label>
+                            <input id="cycle_length" placeholder="Enter cycle length" type="number">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weight_gain">Weight Gain</label>
+                            <select id="weight_gain">
+                                <option value="">Choose</option>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hair_growth">Hair Growth</label>
+                            <select id="hair_growth">
+                                <option value="">Choose</option>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="acne">Acne</label>
+                            <select id="acne">
+                                <option value="">Choose</option>
+                                <option value="1">Yes</option>
+                                <option value="0">No</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button onclick="predict()" class="btn-primary">Predict Risk</button>
+
+                    <div id="loading" class="spinner hidden">Analyzing your data...</div>
+                    <div id="output" class="result-box"></div>
+                </div>
+            </div>
+
+            <div id="reports" class="page hidden">
+                <div class="page-header">
+                    <p class="eyebrow">Shareable summary</p>
+                    <h1>Reports</h1>
+                    <p>Export your cycle and symptom history for review or a doctor visit.</p>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3>Cycle Summary</h3>
+                        <div id="reportSummary" class="summary-list"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Export</h3>
+                        <p>Download a PDF with cycle entries and symptom logs.</p>
+                        <button onclick="downloadReport()" class="btn-primary">Download PDF</button>
+                    </div>
+                    <div class="card">
+                        <div class="section-heading">
+                            <h3>Doctor Summary</h3>
+                            <button onclick="loadGeminiInsights(true)" class="text-button">Generate</button>
+                        </div>
+                        <p id="doctorSummary">Build a few entries, then generate a concise note for a doctor visit.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile" class="page hidden">
+                <div class="page-header">
+                    <p class="eyebrow">Defaults</p>
+                    <h1>Profile</h1>
+                    <p>Set defaults used by reminders, BMI, and predictions.</p>
+                </div>
+                <div class="card">
+                    <div class="grid">
+                        <div class="form-group">
+                            <label for="profileHeight">Height cm</label>
+                            <input id="profileHeight" type="number" placeholder="165">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileWeight">Weight kg</label>
+                            <input id="profileWeight" type="number" placeholder="60">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileCycle">Average cycle length</label>
+                            <input id="profileCycle" type="number" min="21" max="45" placeholder="28">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileReminder">Remind me days before</label>
+                            <input id="profileReminder" type="number" min="0" max="10" placeholder="3">
+                        </div>
+                    </div>
+                    <label class="inline-check"><input type="checkbox" id="profileNotifications"> Use browser reminders when allowed</label>
+                    <button onclick="saveProfile()" class="btn-primary">Save profile</button>
+                    <div id="profileResult" class="result-card hidden"></div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <div id="thoughtModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <button class="modal-close" onclick="hideThoughtPopup()">x</button>
+            <p class="eyebrow">Random thought</p>
+            <h3 id="modalThought">Your cycle is data, but it is also lived experience.</h3>
         </div>
     </div>
 
